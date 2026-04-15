@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Nova RP</title>
+
+<style>
+body {
+    background:#0f172a;
+    color:white;
+    font-family:Arial;
+    text-align:center;
+}
+input, textarea {
+    padding:10px;
+    margin:5px;
+    width:250px;
+}
+button {
+    padding:10px 20px;
+    background:#6366f1;
+    border:none;
+    color:white;
+    cursor:pointer;
+}
+.card {
+    background:#1e293b;
+    padding:20px;
+    margin:10px;
+    border-radius:10px;
+}
+.hidden { display:none; }
+</style>
+</head>
+
+<body>
+
+<h1>🔥 Nova RP 🔥</h1>
+
+<!-- LOGIN -->
+<div id="login">
+    <input id="email" placeholder="البريد الالكتروني"><br>
+    <input id="pass" type="password" placeholder="كلمة السر"><br>
+    <button onclick="login()">تسجيل دخول</button><br><br>
+
+    <a onclick="show('register')">إنشاء حساب</a> |
+    <a onclick="show('forgot')">نسيت كلمة السر</a>
+</div>
+
+<!-- REGISTER -->
+<div id="register" class="hidden">
+    <h2>إنشاء حساب</h2>
+    <input id="rEmail" placeholder="الايميل"><br>
+    <input id="rPass" placeholder="كلمة السر"><br>
+    <button onclick="register()">تسجيل</button><br>
+    <button onclick="show('login')">رجوع</button>
+</div>
+
+<!-- FORGOT -->
+<div id="forgot" class="hidden">
+    <h2>استرجاع كلمة السر</h2>
+    <input id="fEmail" placeholder="الايميل"><br>
+    <button onclick="sendCode()">ارسال كود</button><br>
+
+    <input id="code" placeholder="ادخل الكود"><br>
+    <input id="newPass" placeholder="كلمة السر الجديدة"><br>
+    <button onclick="resetPass()">تغيير</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+
+<h2>📜 القوانين</h2>
+<div class="card">
+1- احترام الجميع<br>
+2- ممنوع السب<br>
+3- الالتزام بالـ RP
+</div>
+
+<h2>🏛️ التقديمات</h2>
+
+<div class="card">
+<h3>وزارة الداخلية</h3>
+<input id="name1" placeholder="اسمك"><br>
+<input id="discord1" placeholder="Discord ID"><br>
+<textarea id="q1" placeholder="لماذا تريد الانضمام؟"></textarea><br>
+<textarea placeholder="عرف الـ RP"></textarea><br>
+<textarea placeholder="موقف RP حصل لك"></textarea><br>
+<button onclick="apply('الداخلية')">تقديم</button>
+</div>
+
+<div class="card">
+<h3>وزارة الدفاع</h3>
+<input id="name2" placeholder="اسمك"><br>
+<input id="discord2" placeholder="Discord ID"><br>
+<textarea placeholder="خبرتك العسكرية"></textarea><br>
+<textarea placeholder="لماذا تختارك؟"></textarea><br>
+<button onclick="apply('الدفاع')">تقديم</button>
+</div>
+
+<div class="card">
+<h3>وزارة الصحة</h3>
+<input id="name3" placeholder="اسمك"><br>
+<input id="discord3" placeholder="Discord ID"><br>
+<textarea placeholder="خبرتك الطبية"></textarea><br>
+<textarea placeholder="كيف تتعامل مع الحالات؟"></textarea><br>
+<button onclick="apply('الصحة')">تقديم</button>
+</div>
+
+<h2>🛒 المتجر</h2>
+
+<div class="card">
+<p>VIP Rank</p>
+<button onclick="buy('VIP')">شراء</button>
+</div>
+
+<div class="card">
+<p>سيارة أسطورية</p>
+<button onclick="buy('Car')">شراء</button>
+</div>
+
+<h2>🎧 الدعم الفني</h2>
+
+<div class="card">
+<textarea id="support" placeholder="اكتب مشكلتك"></textarea><br>
+<button onclick="support()">ارسال</button>
+</div>
+
+</div>
+
+<script>
+
+const webhook = "https://discord.com/api/webhooks/1493941416944992316/MpF1jktaUANe28tktpokFlSM1x7iKOfsSoDZ7-DScqXfPSxLv8ce-aoDe-3LemRt-Vd8";
+
+let users = JSON.parse(localStorage.getItem("users")) || [];
+let codes = {};
+
+// تنقل
+function show(id){
+document.querySelectorAll("div").forEach(d=>d.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+}
+
+// تسجيل
+function register(){
+users.push({email:rEmail.value,password:rPass.value});
+localStorage.setItem("users",JSON.stringify(users));
+alert("تم التسجيل");
+show("login");
+}
+
+// دخول
+function login(){
+let user = users.find(u=>u.email==email.value && u.password==pass.value);
+if(user){
+show("dashboard");
+}else{
+alert("بيانات غلط");
+}
+}
+
+// كود وهمي
+function sendCode(){
+let c = Math.floor(Math.random()*999999);
+codes[fEmail.value] = c;
+
+fetch(webhook,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({content:`📧 كود استرجاع: ${c} للايميل ${fEmail.value}`})
+});
+
+alert("الكود اتبعت (على الديسكورد)");
+}
+
+// تغيير
+function resetPass(){
+if(codes[fEmail.value] == code.value){
+let user = users.find(u=>u.email==fEmail.value);
+user.password = newPass.value;
+localStorage.setItem("users",JSON.stringify(users));
+alert("تم التغيير");
+show("login");
+}else{
+alert("كود غلط");
+}
+}
+
+// تقديم
+function apply(dep){
+fetch(webhook,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+content:`📄 تقديم جديد في ${dep}`
+})
+});
+alert("تم ارسال التقديم");
+}
+
+// شراء
+function buy(item){
+fetch(webhook,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+content:`🛒 شراء: ${item}`
+})
+});
+alert("تم ارسال الطلب");
+}
+
+// دعم
+function support(){
+fetch(webhook,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+content:`🎧 دعم:\n${support.value}`
+})
+});
+alert("تم ارسال الرسالة");
+}
+
+</script>
+
+</body>
+</html>
